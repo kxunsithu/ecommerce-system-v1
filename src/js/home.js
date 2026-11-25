@@ -47,7 +47,20 @@ function renderHomePage(products) {
               </a>`;
     });
 
-    products.forEach((p) => {
+    products.slice(0,8).forEach((p) => {
+
+        const rating = Math.round(p.rating.rate);
+
+        let stars = '';
+
+        for (let i = 0; i < 5; i++) {
+            if (i < rating) {
+                stars += `<svg class="w-3 h-3 fill-current text-yellow-400" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09L5.5 11.545 1 7.455l6.061-.545L10 1l2.939 5.91L19 7.455l-4.5 4.09 1.378 6.545z"/></svg>`;
+            } else {
+                stars += `<svg class="w-3 h-3 fill-current text-gray-300" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09L5.5 11.545 1 7.455l6.061-.545L10 1l2.939 5.91L19 7.455l-4.5 4.09 1.378 6.545z"/></svg>`;
+            }
+        }
+
         productContainer.innerHTML += 
             `
              <div class="group flex flex-col bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:border-blue-100 transition-all duration-300 hover:-translate-y-1 overflow-hidden h-full">
@@ -65,15 +78,20 @@ function renderHomePage(products) {
                     </svg>
                   </button>
 
-                  <img src="${p.image}" alt="${p.title}"
-                    class="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105 filter drop-shadow-xs"
-                    loading="lazy"
-                  />
+                  <a href="./product-details.html?id=${p.id}" class="flex items-center justify-center w-full h-full">
+                    <img src="${p.image}" alt="${p.title}" class="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105" />
+                  </a>
                 </div>
 
                 <!-- Product Details -->
                 <div class="p-5 flex flex-col flex-1 border-t border-gray-50">
-                    
+                   
+                  <!-- Rating -->
+                  <div class="flex gap-1 mb-2">
+                    ${stars} 
+                    <span class="text-xs text-gray-400 ml-2">(${p.rating.rate})</span> 
+                  </div>
+                
                   <!-- Title -->
                   <h3 class="text-sm font-semibold text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2 min-h-[2.5rem] leading-snug mb-3" title="${p.title}">
                     ${p.title}
@@ -99,6 +117,7 @@ function renderHomePage(products) {
             </div>
 
             `;
+
     });
 }
     

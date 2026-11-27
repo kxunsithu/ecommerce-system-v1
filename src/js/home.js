@@ -72,7 +72,7 @@ function renderHomePage(products) {
                   </span>
                   
                   <!-- Wishlist Button -->
-                  <button type="button" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 backdrop-blur-xs shadow-xs border border-gray-100 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-white transition-all cursor-pointer" aria-label="Add to wishlist">
+                  <button product-id="${p.id}" id="wishlist-btn" type="button" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 backdrop-blur-xs shadow-xs border border-gray-100 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-white transition-all cursor-pointer" aria-label="Add to wishlist">
                     <svg class="w-4 h-4 fill-none stroke-current" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                     </svg>
@@ -119,10 +119,43 @@ function renderHomePage(products) {
             `;
 
     });
+
+    const wishlistBtns = document.querySelectorAll('#wishlist-btn');
+    const wishlistCount = document.getElementById('wishlist-count');
+
+    let wishlist = JSON.parse(localStorage.getItem('wishlist')) ? JSON.parse(localStorage.getItem('wishlist')) : [];
+    wishlistCount.textContent = wishlist.length;
+
+    wishlistBtns.forEach((btn) => {
+      const productId = btn.getAttribute('product-id');
+      
+      btn.addEventListener('click',(e) => {
+
+        if(wishlist.some((id) => id == productId)) {
+          wishlist = wishlist.filter((id) => id != productId);
+          btn.classList.remove('text-red-500');
+        } else {
+          wishlist.push(parseInt(productId));
+          btn.classList.add('text-red-500');
+        }
+
+        localStorage.setItem('wishlist', JSON.stringify(wishlist));
+        wishlistCount.textContent = wishlist.length;
+
+      });
+
+      // Highlight the button if the product is in the wishlist
+        if(wishlist.some((id) => id == productId)) {
+          btn.classList.add('text-red-500');
+        } else {
+          btn.classList.remove('text-red-500');
+        }
+
+    });
 }
     
 loadProducts();
-
+ 
 // Check if user is logged in
 
 const isLoggedIn = localStorage.getItem('isLoggedIn');
@@ -135,11 +168,11 @@ if (isLoggedIn === 'true') {
 
   deskAuthContainer.innerHTML = `
     <div class="flex items-center gap-3">
-      <button type="button" aria-label="Wishlist"
+      <button type="button" id="wishlist-count-btn" aria-label="Wishlist"
         class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200
                bg-white text-gray-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-500 relative">
 
-        <span id="wishlist-count" class="w-6 h-6 bg-red-500 text-white absolute -top-1 -right-2 rounded-full">3</span>
+        <span id="wishlist-count" class="w-6 h-6 bg-red-500 text-white absolute -top-1 -right-2 rounded-full">0</span>
 
         <svg class="h-5 w-5 fill-none stroke-current" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round"
@@ -151,7 +184,7 @@ if (isLoggedIn === 'true') {
         class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200
                bg-white text-gray-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 relative">
       
-       <span id="wishlist-count" class="w-6 h-6 bg-red-500 text-white absolute -top-1 -right-2 rounded-full">3</span>
+       <span id="cart-count" class="w-6 h-6 bg-red-500 text-white absolute -top-1 -right-2 rounded-full">0</span>
 
         <svg class="h-5 w-5 fill-none stroke-current" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round"
@@ -175,6 +208,11 @@ if (isLoggedIn === 'true') {
 }
 
 const logoutBtn = document.getElementById('logout-btn');
+const wishlistCountBtn = document.getElementById('wishlist-count-btn');
+
+wishlistCountBtn?.addEventListener('click', () => {
+  window.location.href = './wishlist.html';
+});
 
 logoutBtn?.addEventListener('click', () => {
     localStorage.removeItem('isLoggedIn');

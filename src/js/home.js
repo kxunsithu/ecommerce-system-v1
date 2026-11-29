@@ -5,15 +5,15 @@ categoryContainer.innerHTML = 'Loading categories...';
 productContainer.innerHTML = 'Loading products...';
 
 async function loadProducts() {
-    
-    try {
-        const response = await fetch('https://fakestoreapi.com/products');
-        const data = await response.json();
 
-        renderHomePage(data);
-    } catch (e) {
-        console.error('Error fetching products:', e);
-    }
+  try {
+    const response = await fetch('https://fakestoreapi.com/products');
+    const data = await response.json();
+
+    renderHomePage(data);
+  } catch (e) {
+    console.error('Error fetching products:', e);
+  }
 }
 
 function renderHomePage(products) {
@@ -21,15 +21,15 @@ function renderHomePage(products) {
   categoryContainer.innerHTML = '';
   productContainer.innerHTML = '';
 
-    const categories = [...new Set(products.map((p) => p.category))].map((category) => ({
-      name: category,
-      count: products.filter((p) => p.category === category).length,
-    }));
+  const categories = [...new Set(products.map((p) => p.category))].map((category) => ({
+    name: category,
+    count: products.filter((p) => p.category === category).length,
+  }));
 
-    categories.forEach((category) => {
-      
-      categoryContainer.innerHTML += 
-            ` <a
+  categories.forEach((category) => {
+
+    categoryContainer.innerHTML +=
+      ` <a
                 href="#beauty"
                 class="group flex items-center justify-center
                       rounded-2xl border border-gray-200 bg-gray-50 p-6
@@ -45,24 +45,24 @@ function renderHomePage(products) {
                   ${category.name}
                 </h2>
               </a>`;
-    });
+  });
 
-    products.slice(0,8).forEach((p) => {
+  products.slice(0, 8).forEach((p) => {
 
-        const rating = Math.round(p.rating.rate);
+    const rating = Math.round(p.rating.rate);
 
-        let stars = '';
+    let stars = '';
 
-        for (let i = 0; i < 5; i++) {
-            if (i < rating) {
-                stars += `<svg class="w-3 h-3 fill-current text-yellow-400" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09L5.5 11.545 1 7.455l6.061-.545L10 1l2.939 5.91L19 7.455l-4.5 4.09 1.378 6.545z"/></svg>`;
-            } else {
-                stars += `<svg class="w-3 h-3 fill-current text-gray-300" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09L5.5 11.545 1 7.455l6.061-.545L10 1l2.939 5.91L19 7.455l-4.5 4.09 1.378 6.545z"/></svg>`;
-            }
-        }
+    for (let i = 0; i < 5; i++) {
+      if (i < rating) {
+        stars += `<svg class="w-3 h-3 fill-current text-yellow-400" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09L5.5 11.545 1 7.455l6.061-.545L10 1l2.939 5.91L19 7.455l-4.5 4.09 1.378 6.545z"/></svg>`;
+      } else {
+        stars += `<svg class="w-3 h-3 fill-current text-gray-300" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09L5.5 11.545 1 7.455l6.061-.545L10 1l2.939 5.91L19 7.455l-4.5 4.09 1.378 6.545z"/></svg>`;
+      }
+    }
 
-        productContainer.innerHTML += 
-            `
+    productContainer.innerHTML +=
+      `
              <div class="group flex flex-col bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:border-blue-100 transition-all duration-300 hover:-translate-y-1 overflow-hidden h-full">
                 <!-- Image & Badge Container -->
                 <div class="relative bg-gradient-to-b from-gray-50/70 to-white p-6 h-56 sm:h-60 flex items-center justify-center overflow-hidden">
@@ -106,7 +106,7 @@ function renderHomePage(products) {
                       </div>
                     </div>
 
-                    <button type="button" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-medium py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-sm shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer">
+                    <button product-id="${p.id}" id="add-to-cart-btn" type="button" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-medium py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-sm shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                       </svg>
@@ -118,44 +118,76 @@ function renderHomePage(products) {
 
             `;
 
-    });
+  });
 
-    const wishlistBtns = document.querySelectorAll('#wishlist-btn');
-    const wishlistCount = document.getElementById('wishlist-count');
+  const wishlistBtns = document.querySelectorAll('#wishlist-btn');
+  const wishlistCount = document.getElementById('wishlist-count');
+  const addToCartBtns = document.querySelectorAll('#add-to-cart-btn');
+  const cartListCount = document.getElementById('cartList-count');
 
-    let wishlist = JSON.parse(localStorage.getItem('wishlist')) ? JSON.parse(localStorage.getItem('wishlist')) : [];
-    wishlistCount.textContent = wishlist.length;
+  let wishlist = JSON.parse(localStorage.getItem('wishlist')) ? JSON.parse(localStorage.getItem('wishlist')) : [];
+  wishlistCount.textContent = wishlist.length;
 
-    wishlistBtns.forEach((btn) => {
-      const productId = btn.getAttribute('product-id');
-      
-      btn.addEventListener('click',(e) => {
+  wishlistBtns.forEach((btn) => {
+    const productId = btn.getAttribute('product-id');
 
-        if(wishlist.some((id) => id == productId)) {
-          wishlist = wishlist.filter((id) => id != productId);
-          btn.classList.remove('text-red-500');
-        } else {
-          wishlist.push(parseInt(productId));
-          btn.classList.add('text-red-500');
-        }
+    btn.addEventListener('click', (e) => {
 
-        localStorage.setItem('wishlist', JSON.stringify(wishlist));
-        wishlistCount.textContent = wishlist.length;
+      if (wishlist.some((id) => id == productId)) {
+        wishlist = wishlist.filter((id) => id != productId);
+        btn.classList.remove('text-red-500');
+      } else {
+        wishlist.push(parseInt(productId));
+        btn.classList.add('text-red-500');
+      }
 
-      });
-
-      // Highlight the button if the product is in the wishlist
-        if(wishlist.some((id) => id == productId)) {
-          btn.classList.add('text-red-500');
-        } else {
-          btn.classList.remove('text-red-500');
-        }
+      localStorage.setItem('wishlist', JSON.stringify(wishlist));
+      wishlistCount.textContent = wishlist.length;
 
     });
-}
+
+    // Highlight the button if the product is in the wishlist
+    if (wishlist.some((id) => id == productId)) {
+      btn.classList.add('text-red-500');
+    } else {
+      btn.classList.remove('text-red-500');
+    }
+
+  });
+
+  let cartList = JSON.parse(localStorage.getItem('cartList')) ? JSON.parse(localStorage.getItem('cartList')) : [];
+  cartListCount.textContent = cartList.length;
+
+  addToCartBtns.forEach((btn) => {
+    const productId = btn.getAttribute('product-id');
     
+    btn.addEventListener('click', (e) => {
+
+      const productItem = {
+        id: parseInt(productId),
+        quantity: 1
+      }
+
+      if (cartList.some((item) => item.id === productItem.id)) {
+        cartList = cartList.map((item) => {
+          if (item.id === productItem.id) {
+            return { id: item.id, quantity: item.quantity + 1 };
+          }
+          return item;
+        });
+      } else {
+        cartList.push(productItem);
+      }
+
+      localStorage.setItem('cartList', JSON.stringify(cartList));
+      cartListCount.textContent = cartList.length;
+    })
+
+  });
+}
+
 loadProducts();
- 
+
 // Check if user is logged in
 
 const isLoggedIn = localStorage.getItem('isLoggedIn');
@@ -184,7 +216,7 @@ if (isLoggedIn === 'true') {
         class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200
                bg-white text-gray-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 relative">
       
-       <span id="cart-count" class="w-6 h-6 bg-red-500 text-white absolute -top-1 -right-2 rounded-full">0</span>
+       <span id="cartList-count" class="w-6 h-6 bg-red-500 text-white absolute -top-1 -right-2 rounded-full">0</span>
 
         <svg class="h-5 w-5 fill-none stroke-current" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round"
@@ -215,9 +247,9 @@ wishlistCountBtn?.addEventListener('click', () => {
 });
 
 logoutBtn?.addEventListener('click', () => {
-    localStorage.removeItem('isLoggedIn');
+  localStorage.removeItem('isLoggedIn');
 
-    window.location.href = './login.html';
-  })
+  window.location.href = './login.html';
+})
 
 

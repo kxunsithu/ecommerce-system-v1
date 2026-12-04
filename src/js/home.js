@@ -156,7 +156,9 @@ function renderHomePage(products) {
   });
 
   let cartList = JSON.parse(localStorage.getItem('cartList')) ? JSON.parse(localStorage.getItem('cartList')) : [];
-  cartListCount.textContent = cartList.length;
+  cartListCount.textContent = cartList.reduce((total, item) => {
+    return total + item.quantity;
+  }, 0);
 
   addToCartBtns.forEach((btn) => {
     const productId = btn.getAttribute('product-id');
@@ -180,7 +182,9 @@ function renderHomePage(products) {
       }
 
       localStorage.setItem('cartList', JSON.stringify(cartList));
-      cartListCount.textContent = cartList.length;
+      cartListCount.textContent = cartList.reduce((total, item) => {
+        return total + item.quantity;
+      }, 0);
     })
 
   });
@@ -212,7 +216,7 @@ if (isLoggedIn === 'true') {
         </svg>
       </button>
 
-      <button type="button" aria-label="Shopping cart"
+      <button type="button" id="cartList-count-btn" aria-label="Shopping cart"
         class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200
                bg-white text-gray-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 relative">
       
@@ -241,9 +245,14 @@ if (isLoggedIn === 'true') {
 
 const logoutBtn = document.getElementById('logout-btn');
 const wishlistCountBtn = document.getElementById('wishlist-count-btn');
+const cartListCountBtn = document.getElementById('cartList-count-btn');
 
 wishlistCountBtn?.addEventListener('click', () => {
   window.location.href = './wishlist.html';
+});
+
+cartListCountBtn?.addEventListener('click', () => {
+  window.location.href = './cartList.html';
 });
 
 logoutBtn?.addEventListener('click', () => {

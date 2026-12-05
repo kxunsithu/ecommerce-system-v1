@@ -3,8 +3,6 @@ const cartListProductsContainer = document.getElementById('cartList-products');
 cartListProductsContainer.innerHTML = 'Loading cart products ...';
 
 function loadCartListProducts() {
-  
-    let cartList = JSON.parse(localStorage.getItem('cartList')) || [];
 
     const fetchProductDetails = async (productId) => {
         try {
@@ -17,26 +15,136 @@ function loadCartListProducts() {
     }
 
     const renderCartListProducts = async () => {
-        cartListProductsContainer.innerHTML = ''; // Clear existing products
+      let cartList = JSON.parse(localStorage.getItem('cartList')) || [];
+      let cartSubtotal = 0;
 
-        for (const item of cartList) {
-            const productDetails = await fetchProductDetails(item.id);
-            if (productDetails) {
-                const productCard = document.createElement('div');
-                productCard.className = 'bg-white rounded-lg shadow-md p-4 flex items-center';
-                productCard.innerHTML = `
-                    <img src="${productDetails.image}" alt="${productDetails.title}" class="h-40 object-contain mb-4">
-                    <h3 class="text-lg font-semibold mb-2">${productDetails.title}</h3>
-                    <p class="text-gray-600 mb-2">$${productDetails.price}</p>
-                    <p class="text-gray-600 mb-2">Quantity: ${item.quantity}</p>
-                `;
-                cartListProductsContainer.appendChild(productCard);
-            }
-        }
-    }
+      cartListProductsContainer.innerHTML = '';
+
+      for (const item of cartList) {
+          const productDetails = await fetchProductDetails(item.id);
+          cartSubtotal += productDetails.price * item.quantity;
+
+          if (productDetails) {
+              const productCard = document.createElement('div');
+
+              productCard.className = `
+                  group flex flex-col sm:flex-row items-center gap-5
+                  bg-white border border-gray-200 rounded-xl p-5
+                  shadow-sm hover:shadow-md transition duration-300
+              `;
+
+              productCard.innerHTML = `
+                  <!-- Product Image -->
+                  <div class="w-full sm:w-36 h-36 flex-shrink-0
+                              bg-gray-50 rounded-lg p-4
+                              flex items-center justify-center">
+                      <img
+                          src="${productDetails.image}"
+                          alt="${productDetails.title}"
+                          class="w-full h-full object-contain
+                                  group-hover:scale-105 transition duration-300"
+                      >
+                  </div>
+
+                  <!-- Product Information -->
+                  <div class="flex-1 w-full min-w-0">
+                      <p class="text-xs font-medium text-blue-600 uppercase mb-2">
+                          ${productDetails.category}
+                      </p>
+
+                      <h3 class="text-base sm:text-lg font-semibold
+                                  text-gray-800 line-clamp-2">
+                          ${productDetails.title}
+                      </h3>
+
+                      <p class="text-xl font-bold text-blue-600 mt-3">
+                          $${productDetails.price.toFixed(2)}
+                      </p>
+
+                      <p class="text-sm text-gray-500 mt-2">
+                          In stock
+                      </p>
+                  </div>
+
+                 <!-- Quantity & Delete Button -->
+                <div class="w-full sm:w-auto flex sm:flex-col items-center justify-between gap-3">
+
+                  <span class="text-xs font-medium text-gray-500 uppercase">
+                      Quantity
+                  </span>
+
+                  <span class="px-4 py-2 rounded-lg bg-gray-100
+                                text-gray-800 font-semibold text-sm">
+                      ${item.quantity}
+                  </span>
+
+                  <p class="text-sm font-semibold text-gray-800">
+                      Total: $${(productDetails.price * item.quantity).toFixed(2)}
+                  </p>
+
+                  <!-- Delete Button (UI Only) -->
+                  <button
+                      id="remove-item-btn"
+                      item-id="${item.id}"
+                      type="button"
+                      class="inline-flex items-center gap-2 px-3 py-2
+                              text-sm font-medium text-red-600
+                              bg-red-50 rounded-lg
+                              hover:bg-red-100 hover:text-red-700
+                              transition duration-200">
+
+                      <svg xmlns="http://www.w3.org/2000/svg"
+                            class="w-4 h-4"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-width="2">
+                          <path stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-7 0V4h8v3M4 7h16"/>
+                      </svg>
+
+                      Remove
+                  </button>
+
+                </div>
+              `;
+
+              cartListProductsContainer.appendChild(productCard);
+
+              
+          }
+
+         
+      }
+
+
+      const cartSubtotalLabel = document.getElementById('cart-subtotal');
+      const cartTotalLabel = document.getElementById('cart-total');
+
+      cartSubtotalLabel.textContent = `$${cartSubtotal.toFixed(2)}`;
+      cartTotalLabel.textContent = `$${(cartSubtotal + 3).toFixed(2)}`; 
+
+      
+
+      const removeItemButtons = document.querySelectorAll('#remove-item-btn');
+      
+      removeItemButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const itemId = parseInt(btn.getAttribute('item-id'));
+          let cartList = JSON.parse(localStorage.getItem('cartList')) ? JSON.parse(localStorage.getItem('cartList')) : [];
+
+          cartList = cartList.filter(item => item.id !== itemId);
+
+          localStorage.setItem('cartList', JSON.stringify(cartList));
+
+          renderCartListProducts();
+        });
+      })
+
+    };
 
     renderCartListProducts();
-
 
 }
 
